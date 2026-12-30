@@ -68,6 +68,13 @@
   }
 
   /* ---------- Abschnitt 1 ---------- */
+  function fristText() { // letzter Tag des zwölften Monats nach Ende des Zeitraums
+    const z = zr(); if (!z) return '';
+    const b = new Date(z.bis), y = b.getUTCFullYear(), m = b.getUTCMonth();
+    const monatsende = new Date(Date.UTC(y, m + 1, 0)).getUTCDate() === b.getUTCDate();
+    const f = monatsende ? new Date(Date.UTC(y + 1, m + 1, 0)) : new Date(Date.UTC(y + 1, m, b.getUTCDate()));
+    return ' – hier also bis ' + NK.fmtDatum(f.toISOString().slice(0, 10));
+  }
   function r1() {
     $('b1').innerHTML =
       '<h3>Vermieter (Absender)</h3><div class="f">' +
@@ -80,7 +87,7 @@
       inp('zeitraum.von', 'von', { type: 'date', rr: 'all' }) + inp('zeitraum.bis', 'bis', { type: 'date', rr: 'all' }) +
       inp('optionen.zahlungsziel', 'Zahlungsziel (Tage)', { num: true }) +
       inp('optionen.anpassungAb', 'Neue Vorauszahlung ab (optional)', { type: 'date', rr: 'all', hint: 'Wenn gesetzt, steht in jeder Abrechnung die angepasste monatliche Vorauszahlung (§ 560 Abs. 4 BGB; Vorschlag automatisch, bei den Mietern änderbar). Gilt frühestens ab der nächsten Mietzahlung nach Zugang der Abrechnung.' }) + '</div>' +
-      '<p class="hint">Die Abrechnung muss dem Mieter spätestens 12 Monate nach Ende des Zeitraums zugehen (§ 556 Abs. 3 BGB) – für 2025 also bis 31.12.2026.</p>';
+      '<p class="hint">Die Abrechnung muss dem Mieter spätestens 12 Monate nach Ende des Zeitraums zugehen (§ 556 Abs. 3 BGB)<span id="fristT">' + fristText() + '</span>.</p>';
     info();
   }
 
@@ -321,7 +328,7 @@
   /* ---------- Ereignisse ---------- */
   let calcT;
   function bald() { clearTimeout(calcT); calcT = setTimeout(rechne, 350); }
-  const renderer = { k4: () => { r4(); }, all: () => { r3(); r4(); }, m: () => { r3(); }, mk: () => { r3(); r4(); }, kosten: () => { r2(); r3(); r4(); }, lz: () => {} };
+  const renderer = { k4: () => { r4(); }, all: () => { $('fristT').textContent = fristText(); r3(); r4(); }, m: () => { r3(); }, mk: () => { r3(); r4(); }, kosten: () => { r2(); r3(); r4(); }, lz: () => {} };
   document.addEventListener('input', e => {
     const t = e.target; const p = t.getAttribute && t.getAttribute('data-p');
     if (!p) return;
